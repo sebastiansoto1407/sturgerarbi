@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Técnicas de Tablas de Frecuencia</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Técnicas de Tablas de Frecuencia</h1>
+            <p class="subtitle">Selecciona la técnica que deseas utilizar</p>
+        </header>
+
+        <div id="menu-principal" class="menu-principal">
+            <div class="tecnica-card" onclick="seleccionarTecnica('sturges')">
+                <div class="card-header">
+                    <h2>1. Regla de Sturges</h2>
+                </div>
+                <div class="card-body">
+                    <p>K = 1 + 3.3 log(n)</p>
+                    <p class="descripcion">Técnica más común para determinar el número de intervalos</p>
+                </div>
+            </div>
+
+            <div class="tecnica-card" onclick="seleccionarTecnica('arbitraria')">
+                <div class="card-header">
+                    <h2>2. Técnica de Distribución Arbitraria</h2>
+                </div>
+                <div class="card-body">
+                    <p>K elegido por criterio del analista</p>
+                    <p class="descripcion">El número de intervalos se define de forma directa según el ejercicio</p>
+                </div>
+            </div>
+
+            <div class="tecnica-card" onclick="seleccionarTecnica('inspeccion')">
+                <div class="card-header">
+                    <h2>3. Técnica de Inspección Simple</h2>
+                </div>
+                <div class="card-body">
+                    <p>K sugerido por observación de n</p>
+                    <p class="descripcion">Se propone un valor inicial y puede ajustarse manualmente</p>
+                </div>
+            </div>
+
+            <div class="tecnica-card" onclick="seleccionarTecnica('maximo-entero')">
+                <div class="card-header">
+                    <h2>4. Técnica del Máximo Entero</h2>
+                </div>
+                <div class="card-body">
+                    <p>K = ⌈√n⌉</p>
+                    <p class="descripcion">Se toma la raíz de n y se redondea al entero superior</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="contenedor-ejercicio" class="contenedor-ejercicio" style="display: none;">
+            <div class="ejercicio-header">
+                <button class="btn-volver" onclick="volverMenu()">← Volver</button>
+                <h2 id="titulo-tecnica" class="titulo-tecnica"></h2>
+            </div>
+
+            <div class="pasos-container">
+                <!-- Paso 1: Número de datos -->
+                <div id="paso1" class="paso-card">
+                    <div class="paso-numero">Paso 1 de 6</div>
+                    <h3>📝 Número de Datos (n)</h3>
+                    <p class="instruccion">¿Cuántos datos tiene tu muestra?</p>
+                    <input type="number" id="input-n" min="1" placeholder="Ej: 25" autofocus>
+                    <div class="botones-paso">
+                        <button onclick="procesarPaso1()" class="btn-siguiente">Continuar →</button>
+                    </div>
+                </div>
+
+                <!-- Paso 2: Alcance -->
+                <div id="paso2" class="paso-card" style="display: none;">
+                    <div class="paso-numero">Paso 2 de 6</div>
+                    <h3>📏 Alcance (Rango)</h3>
+                    <p class="instruccion">Ingresa los datos de tu muestra. Para optimizar, indica cuántas veces se repite cada valor.</p>
+                    
+                    <div class="tipo-datos">
+                        <label>Tipo de datos:</label>
+                        <select id="tipo-datos" onchange="actualizarC()">
+                            <option value="1">Enteros positivos (c = 1)</option>
+                            <option value="0.1">Racionales con 1 decimal (c = 0.1)</option>
+                            <option value="0.01">Racionales con 2 decimales (c = 0.01)</option>
+                            <option value="0.001">Racionales con 3 decimales (c = 0.001)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-datos">
+                        <div class="fila-dato">
+                            <input type="number" class="input-valor" placeholder="Valor" step="any">
+                            <input type="number" class="input-frecuencia" placeholder="Frecuencia" min="1">
+                            <button onclick="agregarFilaDato()" class="btn-add">+</button>
+                        </div>
+                    </div>
+                    
+                    <div id="resumen-datos" class="resumen-datos"></div>
+                    
+                    <div class="botones-paso">
+                        <button onclick="volverPaso(1)" class="btn-atras">← Atrás</button>
+                        <button onclick="procesarPaso2()" class="btn-siguiente">Calcular →</button>
+                    </div>
+                    
+                    <div id="resultado-alcance" class="resultado-paso"></div>
+                </div>
+
+                <!-- Paso 3: Longitud de Alcance -->
+                <div id="paso3" class="paso-card" style="display: none;">
+                    <div class="paso-numero">Paso 3 de 6</div>
+                    <h3>📐 Longitud de Alcance (LA)</h3>
+                    <div id="contenido-paso3" class="resultado-paso"></div>
+                    <div class="botones-paso">
+                        <button onclick="volverPaso(2)" class="btn-atras">← Atrás</button>
+                        <button onclick="procesarPaso3()" class="btn-siguiente">Continuar →</button>
+                    </div>
+                </div>
+
+                <!-- Paso 4: Número de Intervalos (varía según técnica) -->
+                <div id="paso4" class="paso-card" style="display: none;">
+                    <div class="paso-numero">Paso 4 de 6</div>
+                    <h3>🔢 Número de Intervalos/Clases (K)</h3>
+                    <div id="contenido-paso4" class="resultado-paso"></div>
+                    <div class="botones-paso">
+                        <button onclick="volverPaso(3)" class="btn-atras">← Atrás</button>
+                        <button onclick="procesarPaso4()" class="btn-siguiente">Continuar →</button>
+                    </div>
+                </div>
+
+                <!-- Paso 5: Tamaño de Clases -->
+                <div id="paso5" class="paso-card" style="display: none;">
+                    <div class="paso-numero">Paso 5 de 6</div>
+                    <h3>📊 Tamaño de Clases (t)</h3>
+                    <div id="contenido-paso5" class="resultado-paso"></div>
+                    <div class="botones-paso">
+                        <button onclick="volverPaso(4)" class="btn-atras">← Atrás</button>
+                        <button onclick="procesarPaso5()" class="btn-siguiente">Generar Tabla →</button>
+                    </div>
+                </div>
+
+                <!-- Paso 6: Configuración de la Tabla -->
+                <div id="paso6" class="paso-card" style="display: none;">
+                    <div class="paso-numero">Paso 6 de 6</div>
+                    <h3>📋 Tabla de Frecuencias</h3>
+                    <div id="contenido-paso6" class="resultado-paso"></div>
+                    
+                    <h4>✅ Corrección de la Tabla</h4>
+                    <div id="correccion-tabla" class="correccion"></div>
+                    
+                    <div class="botones-paso">
+                        <button onclick="volverPaso(5)" class="btn-atras">← Atrás</button>
+                        <button onclick="reiniciarEjercicio()" class="btn-reiniciar">🔄 Nuevo Ejercicio</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
