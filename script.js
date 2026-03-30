@@ -77,6 +77,11 @@ function resetearDatos() {
             <button onclick="agregarFilaDato()" class="btn-add">+</button>
         </div>
     `;
+
+    const inputLote = document.getElementById('input-lote');
+    if (inputLote) {
+        inputLote.value = '';
+    }
 }
 
 // Ocultar todos los pasos
@@ -123,6 +128,77 @@ function agregarFilaDato() {
 
 function eliminarFilaDato(btn) {
     btn.parentElement.remove();
+}
+
+function cargarDesdeLote() {
+    const inputLote = document.getElementById('input-lote');
+    if (!inputLote) return;
+
+    const texto = inputLote.value.trim();
+    if (!texto) {
+        alert('❌ Ingresa al menos una línea con formato: valor - frecuencia');
+        return;
+    }
+
+    const lineas = texto.split('\n');
+    const acumulado = new Map();
+    const errores = [];
+
+    lineas.forEach((linea, idx) => {
+        const limpia = linea.trim();
+        if (!limpia) return;
+
+        const conFlecha = limpia.match(/^(-?\d+(?:[\.,]\d+)?)\s*(?:->|=>|:|-)\s*(\d+)$/);
+        const conEspacio = limpia.match(/^(-?\d+(?:[\.,]\d+)?)\s+(\d+)$/);
+        const partes = conFlecha || conEspacio;
+
+        if (!partes) {
+            errores.push(idx + 1);
+            return;
+        }
+
+        const valor = parseFloat(partes[1].replace(',', '.'));
+        const frecuencia = parseInt(partes[2], 10);
+
+        if (isNaN(valor) || isNaN(frecuencia) || frecuencia <= 0) {
+            errores.push(idx + 1);
+            return;
+        }
+
+        const clave = valor.toString();
+        acumulado.set(clave, (acumulado.get(clave) || 0) + frecuencia);
+    });
+
+    if (errores.length > 0) {
+        alert(`❌ Hay líneas con formato inválido: ${errores.join(', ')}. Usa "valor - frecuencia".`);
+        return;
+    }
+
+    if (acumulado.size === 0) {
+        alert('❌ No se detectaron pares válidos.');
+        return;
+    }
+
+    const pares = Array.from(acumulado.entries())
+        .map(([valor, frecuencia]) => ({ valor: parseFloat(valor), frecuencia }))
+        .sort((a, b) => a.valor - b.valor);
+
+    const inputDatos = document.querySelector('.input-datos');
+    inputDatos.innerHTML = '';
+
+    pares.forEach((par, idx) => {
+        const fila = document.createElement('div');
+        fila.className = 'fila-dato';
+        fila.innerHTML = `
+            <input type="number" class="input-valor" placeholder="Valor" step="any" value="${par.valor}">
+            <input type="number" class="input-frecuencia" placeholder="Frecuencia" min="1" value="${par.frecuencia}">
+            ${idx === 0 ? '<button onclick="agregarFilaDato()" class="btn-add">+</button>' : '<button onclick="eliminarFilaDato(this)" class="btn-remove">-</button>'}
+        `;
+        inputDatos.appendChild(fila);
+    });
+
+    const total = pares.reduce((suma, item) => suma + item.frecuencia, 0);
+    alert(`✅ Carga rápida completada: ${pares.length} valores únicos, total de frecuencias = ${total}.`);
 }
 
 function procesarPaso2() {
@@ -183,11 +259,13 @@ function procesarPaso2() {
             ${datos.map(d => `${d.valor} (${d.frecuencia}×)`).join(', ')}
         </div>
         <div class="formula">
-            <strong>Dato menor (d):</strong> ${datosEjercicio.dMenor}<br>
-            <strong>Dato mayor (D):</strong> ${datosEjercicio.dMayor}
+            <strong>Paso 2: Alcance (a)</strong><br>
+            a = (d mínimo, D máximo)<br>
+            d mínimo = ${datosEjercicio.dMenor}<br>
+            D máximo = ${datosEjercicio.dMayor}
         </div>
         <div class="resultado-calculo">
-            <strong>Alcance (R) = D - d</strong><br>
+            <strong>a = D - d</strong><br>
             <strong>${datosEjercicio.dMayor} - ${datosEjercicio.dMenor} = ${datosEjercicio.dMayor - datosEjercicio.dMenor}</strong>
         </div>
     `;
@@ -217,23 +295,23 @@ function procesarPaso3Auto() {
     
     const contenidoHTML = `
         <div class="alert alert-info">
-            <strong>📏 Paso 3: Longitud de Alcance (LA)</strong>
+            <strong>📏 Paso 3: Longitud de Alcance (la)</strong>
         </div>
         <div class="formula">
             <p><strong>Fórmula:</strong></p>
-            <p>LA = D - d + c</p>
+            <p>la = D - d + c</p>
             <p><strong>Donde:</strong></p>
-            <p>D (dato mayor) = ${D}</p>
-            <p>d (dato menor) = ${d}</p>
+            <p>D máximo = ${D}</p>
+            <p>d mínimo = ${d}</p>
             <p>${tipoC[c.toString()]}</p>
         </div>
         <div class="resultado-calculo">
             <strong>Cálculo:</strong><br>
-            LA = ${D} - ${d} + ${c}<br>
-            LA = <strong>${LA}</strong>
+            la = ${D} - ${d} + ${c}<br>
+            la = <strong>${LA}</strong>
         </div>
         <div class="alert alert-success">
-            ✅ Alcance calculado: <strong>${LA}</strong><br>
+            ✅ Longitud de alcance calculada: <strong>${LA}</strong><br>
             <small>La corrección de límites se aplicará en el Paso 5</small>
         </div>
     `;
@@ -320,17 +398,18 @@ function procesarPaso4Auto() {
             break;
             
         case 'maximo-entero':
-            K = Math.ceil(Math.sqrt(datosEjercicio.n));
+            K = Math.ceil(10 * Math.log10(datosEjercicio.n));
             
             contenidoHTML = `
                 <div class="alert alert-info">
                     <strong>🔢 Técnica del Máximo Entero:</strong><br>
-                    K = ⌈√n⌉
+                    K = ⌈10 × log₁₀(n)⌉
                 </div>
                 <div class="formula">
                     <p><strong>Sustituyendo valores:</strong></p>
-                    <p>K = ⌈√${datosEjercicio.n}⌉</p>
-                    <p>K = ⌈${Math.sqrt(datosEjercicio.n).toFixed(4)}⌉</p>
+                    <p>K = ⌈10 × log₁₀(${datosEjercicio.n})⌉</p>
+                    <p>K = ⌈10 × ${Math.log10(datosEjercicio.n).toFixed(4)}⌉</p>
+                    <p>K = ⌈${(10 * Math.log10(datosEjercicio.n)).toFixed(4)}⌉</p>
                 </div>
                 <div class="resultado-calculo">
                     <strong>K = ${K}</strong> (entero superior)
@@ -420,11 +499,11 @@ function procesarPaso5Auto() {
     let contenidoHTML = `
         <div class="alert alert-info">
             <strong>📊 Paso 5: Tamaño de Clases (t)</strong><br>
-            Se calcula dividiendo el Alcance entre el número de intervalos y se redondea
+            t = la / K, luego redondeo, verificación y distribución de sobreespacio (si hay)
         </div>
         <div class="resultado-calculo">
             <strong>Cálculo preliminar:</strong><br>
-            t = LA ÷ K = ${LA} ÷ ${K}<br>
+            t = la ÷ K = ${LA} ÷ ${K}<br>
             t = ${t_sin_redondear.toFixed(6)}
         </div>
         <div class="resultado-calculo" style="background: #fff3cd;">

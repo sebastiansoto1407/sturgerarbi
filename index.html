@@ -49,8 +49,8 @@
                     <h2>4. Técnica del Máximo Entero</h2>
                 </div>
                 <div class="card-body">
-                    <p>K = ⌈√n⌉</p>
-                    <p class="descripcion">Se toma la raíz de n y se redondea al entero superior</p>
+                    <p>K = ⌈10 log(n)⌉</p>
+                    <p class="descripcion">Se calcula 10·log10(n) y se redondea al entero superior</p>
                 </div>
             </div>
         </div>
@@ -65,8 +65,8 @@
                 <!-- Paso 1: Número de datos -->
                 <div id="paso1" class="paso-card">
                     <div class="paso-numero">Paso 1 de 6</div>
-                    <h3>📝 Número de Datos (n)</h3>
-                    <p class="instruccion">¿Cuántos datos tiene tu muestra?</p>
+                    <h3>📝 Paso 1: Número de Datos (n)</h3>
+                    <p class="instruccion">Ingresa el número de datos que pondrás: n.</p>
                     <input type="number" id="input-n" min="1" placeholder="Ej: 25" autofocus>
                     <div class="botones-paso">
                         <button onclick="procesarPaso1()" class="btn-siguiente">Continuar →</button>
@@ -76,8 +76,8 @@
                 <!-- Paso 2: Alcance -->
                 <div id="paso2" class="paso-card" style="display: none;">
                     <div class="paso-numero">Paso 2 de 6</div>
-                    <h3>📏 Alcance (Rango)</h3>
-                    <p class="instruccion">Ingresa los datos de tu muestra. Para optimizar, indica cuántas veces se repite cada valor.</p>
+                    <h3>📏 Paso 2: Alcance (a)</h3>
+                    <p class="instruccion">a = (d mínimo, D máximo). Puedes ingresar datos manualmente o con carga rápida valor → frecuencia.</p>
                     
                     <div class="tipo-datos">
                         <label>Tipo de datos:</label>
@@ -87,6 +87,15 @@
                             <option value="0.01">Racionales con 2 decimales (c = 0.01)</option>
                             <option value="0.001">Racionales con 3 decimales (c = 0.001)</option>
                         </select>
+                    </div>
+
+                    <div class="carga-rapida">
+                        <label for="input-lote">Carga rápida (opcional): un par por línea</label>
+                        <textarea id="input-lote" rows="8" placeholder="Ejemplo:
+4 - 1
+6 - 2
+8 - 2"></textarea>
+                        <button onclick="cargarDesdeLote()" class="btn-cargar-lote">Cargar en filas manuales</button>
                     </div>
 
                     <div class="input-datos">
@@ -110,7 +119,7 @@
                 <!-- Paso 3: Longitud de Alcance -->
                 <div id="paso3" class="paso-card" style="display: none;">
                     <div class="paso-numero">Paso 3 de 6</div>
-                    <h3>📐 Longitud de Alcance (LA)</h3>
+                    <h3>📐 Paso 3: Longitud de Alcance (LA)</h3>
                     <div id="contenido-paso3" class="resultado-paso"></div>
                     <div class="botones-paso">
                         <button onclick="volverPaso(2)" class="btn-atras">← Atrás</button>
@@ -121,7 +130,7 @@
                 <!-- Paso 4: Número de Intervalos (varía según técnica) -->
                 <div id="paso4" class="paso-card" style="display: none;">
                     <div class="paso-numero">Paso 4 de 6</div>
-                    <h3>🔢 Número de Intervalos/Clases (K)</h3>
+                    <h3>🔢 Paso 4: Número de Intervalos (K)</h3>
                     <div id="contenido-paso4" class="resultado-paso"></div>
                     <div class="botones-paso">
                         <button onclick="volverPaso(3)" class="btn-atras">← Atrás</button>
@@ -132,7 +141,7 @@
                 <!-- Paso 5: Tamaño de Clases -->
                 <div id="paso5" class="paso-card" style="display: none;">
                     <div class="paso-numero">Paso 5 de 6</div>
-                    <h3>📊 Tamaño de Clases (t)</h3>
+                    <h3>📊 Paso 5: Tamaño de Clase (t)</h3>
                     <div id="contenido-paso5" class="resultado-paso"></div>
                     <div class="botones-paso">
                         <button onclick="volverPaso(4)" class="btn-atras">← Atrás</button>

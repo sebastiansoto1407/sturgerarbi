@@ -194,6 +194,54 @@ select:focus {
     margin-bottom: 20px;
 }
 
+.carga-rapida {
+    margin-bottom: 18px;
+    padding: 14px;
+    border: 1px solid #d9dff9;
+    border-radius: 10px;
+    background: #f7f9ff;
+}
+
+.carga-rapida label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #2f3b78;
+}
+
+.carga-rapida textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.98em;
+    margin-bottom: 10px;
+    resize: vertical;
+    font-family: Consolas, 'Courier New', monospace;
+}
+
+.carga-rapida textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 8px rgba(102, 126, 234, 0.2);
+}
+
+.btn-cargar-lote {
+    background: #3f51b5;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.btn-cargar-lote:hover {
+    background: #324299;
+    transform: translateY(-1px);
+}
+
 .fila-dato {
     display: grid;
     grid-template-columns: 1fr 1fr auto;

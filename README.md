@@ -1,191 +1,178 @@
-# 📊 Aplicación de Técnicas de Tablas de Frecuencia
+# Aplicación de Técnicas de Tablas de Frecuencia
 
 ## Descripción
-Aplicación web interactiva para generar tablas de frecuencia utilizando 4 técnicas estadísticas diferentes.
+Aplicación web interactiva para construir tablas de frecuencia con 4 técnicas:
+- Regla de Sturges
+- Técnica de Distribución Arbitraria
+- Técnica de Inspección Simple
+- Técnica del Máximo Entero
 
-## 🎯 Técnicas Implementadas
+## Técnicas Implementadas
 
 ### 1. Regla de Sturges
-**Fórmula:** K = 1 + 3.3 log₁₀(n)
-- La técnica más común para determinar el número de intervalos
-- Ideal para distribuciones normales o simétricas
+Fórmula:
 
-### 2. Regla de la Raíz Cuadrada
-**Fórmula:** K = √n
-- Método simple y rápido
-- Funciona bien para tamaños de muestra pequeños a medianos
+K = ceil(1 + 3.3 * log10(n))
 
-### 3. Regla de Doane
-**Fórmula:** K = 1 + log₂(n) + log₂(1 + |g₁|/σg₁)
-- Considera la asimetría de los datos
-- Ideal para distribuciones no simétricas
+Dónde:
+- n: número total de datos
+- K: número de clases
 
-### 4. Regla de Scott
-**Fórmula:** h = 3.5σ/n^(1/3), luego K = (D-d)/h
-- Basada en la desviación estándar
-- Proporciona intervalos de tamaño óptimo
+Uso recomendado:
+- Muestras de tamaño pequeño a mediano
+- Distribuciones aproximadamente simétricas
 
-## 📝 Pasos del Proceso
+### 2. Técnica de Distribución Arbitraria
+Regla:
+- K se fija de forma manual según el criterio del curso o del analista.
 
-### Paso 1: Número de Datos (n)
-Ingresa el número total de datos de tu muestra.
+Ejemplo:
+- Si el docente indica 6 clases, entonces K = 6.
 
-**Ejemplo:** Si tienes 25 datos, ingresa 25.
+Uso recomendado:
+- Cuando el ejercicio pide explícitamente un número de clases
+- Cuando se quiere comparar tablas con un mismo K
 
-### Paso 2: Alcance
-Ingresa los datos de forma optimizada:
-- **Valor:** El número que aparece en tu muestra
-- **Frecuencia:** Cuántas veces se repite ese número
+### 3. Técnica de Inspección Simple
+Regla:
+- Se propone un K inicial por observación y luego se ajusta.
+- Suele tomarse como referencia inicial sqrt(n), pero es editable.
 
-**Ejemplo:**
-Si tus datos son: 2, 6, 6, 8, 8, 8, 10, 10, 12...
+Ejemplo:
+- n = 27
+- sqrt(27) = 5.19
+- Se puede iniciar con K = 5 o K = 6, según claridad de la tabla
 
-En lugar de ingresar cada uno, ingresas:
-- Valor: 2, Frecuencia: 1
-- Valor: 6, Frecuencia: 2
-- Valor: 8, Frecuencia: 3
-- Valor: 10, Frecuencia: 2
-- ...y así sucesivamente
+Uso recomendado:
+- Actividades prácticas donde se prioriza interpretación visual
+- Casos en los que se revisa la forma de la distribución
 
-**Tipo de datos:**
-- **Enteros positivos (c = 1):** Para datos como 1, 2, 3, 4...
-- **1 decimal (c = 0.1):** Para datos como 1.5, 2.3, 4.7...
-- **2 decimales (c = 0.01):** Para datos como 1.25, 2.34, 4.78...
-- **3 decimales (c = 0.001):** Para datos como 1.234, 2.345, 4.789...
+### 4. Técnica del Máximo Entero
+Fórmula:
 
-### Paso 3: Longitud de Alcance (LA) - Ajuste de Límites Estéticos
-Se calcula automáticamente usando la fórmula:
-**LA = D - d + c**
+K = ceil(sqrt(n))
 
-Donde:
-- D = Dato mayor
-- d = Dato menor
-- c = Constante según el tipo de datos
+Dónde:
+- n: número total de datos
+- K: número de clases redondeado al entero superior
 
-**✅ Ajuste del Alcance para Obtener Límites de Clase Estéticos:**
+Uso recomendado:
+- Método rápido y consistente cuando no se usa Sturges
 
-Después de calcular el alcance original, se aplica una corrección para obtener **límites de clase estéticos y múltiplos de c**:
+## Pasos del Proceso (para las 4 técnicas)
 
-- **li* = floor(d ÷ c) × c** (redondea ABAJO al múltiplo de c)
-- **ls* = ceil(D ÷ c) × c** (redondea ARRIBA al múltiplo de c)
-- **LA* = (ls* - li*) ÷ c** (recalcula con límites ajustados)
+### Paso 1: Número de Datos
+- Ingresar n (total de observaciones).
 
-**Ejemplo:** Si d=1.55, D=1.79, c=0.01:
-- li* = floor(1.55/0.01) × 0.01 = **1.53**
-- ls* = ceil(1.79/0.01) × 0.01 = **1.82**
-- Nuevos intervalos: [1.53, 1.82)
+### Paso 2: Captura de Datos y Alcance Básico
+- Ingresar pares Valor-Frecuencia.
+- Verificar que suma(fi) = n.
+- Identificar:
+  - d: dato menor
+  - D: dato mayor
+- Elegir c según precisión:
+  - c = 1, 0.1, 0.01 o 0.001
 
-**¿Por qué?**
-- 🎨 Límites "bonitos" y simétricos visualmente
-- 🎯 Garantiza que TODOS los datos entren en los intervalos
-- 📐 Los límites son múltiplos exactos de c
+### Paso 3: Longitud de Alcance
+Se calcula:
 
-### Paso 4: Número de Intervalos (K)
-Se calcula según la técnica seleccionada:
-- **Sturges:** K = 1 + 3.3 log(n)
-- **Raíz:** K = √n
-- **Doane:** K = 1 + log₂(n) + log₂(1 + |g₁|/σg₁)
-- **Scott:** K = (D-d)/h, donde h = 3.5σ/n^(1/3)
+LA = D - d + c
 
-### Paso 5: Tamaño de Clases (t)
-Se calcula automáticamente usando el alcance corregido:
-**t = LA* ÷ K**
+Nota:
+- En esta app, este paso calcula solo LA base.
+- La corrección de límites se aplica en el Paso 5.
 
-Donde:
-- LA* = Alcance ajustado (del Paso 3)
-- K = Número de intervalos (del Paso 4)
+### Paso 4: Número de Clases K
+Se obtiene K según técnica:
+- Sturges: K = ceil(1 + 3.3 * log10(n))
+- Distribución Arbitraria: K manual
+- Inspección Simple: K sugerido y ajustable
+- Máximo Entero: K = ceil(sqrt(n))
 
-Este valor define el ancho de cada intervalo de clase
+### Paso 5: Tamaño de Clase y Corrección por Sobreespacio
+1. Calcular amplitud preliminar:
+
+   t_real = LA / K
+
+2. Redondear t al siguiente múltiplo de c:
+
+   t = ceil(t_real / c) * c
+
+3. Calcular sobreespacio:
+
+   S = K * t - LA
+
+4. Si S > 0, distribuir entre límite inferior y superior:
+- Parte baja = floor((S/2)/c) * c
+- Parte alta = S - Parte baja
+
+5. Ajustar rango de trabajo:
+- Li* = d - Parte baja
+- Ls* = D + Parte alta
+
+Resultado:
+- Se obtiene un rango limpio que permite intervalos homogéneos y sin dejar datos fuera.
 
 ### Paso 6: Tabla de Frecuencias
-La aplicación genera automáticamente la tabla simplificada con las siguientes columnas:
+Construir intervalos consecutivos de ancho t desde Li* hasta Ls*:
+- [Li, Ls) para clases intermedias
+- Última clase puede cerrarse a derecha [Li, Ls]
 
-| Columna | Descripción |
-|---------|-------------|
-| **Intervalo** | Rango del intervalo [Li, Ls) |
-| **fi** | Frecuencia absoluta |
-| **hi** | Frecuencia relativa (fi/n) |
-| **pi** | Porcentaje (hi × 100) |
-| **Fi** | Frecuencia acumulada |
-| **Hi** | Frecuencia relativa acumulada |
-| **Pi** | Porcentaje acumulado |
+Calcular columnas:
+- fi: frecuencia absoluta
+- hi = fi / n
+- pi = hi * 100
+- Fi: acumulada absoluta
+- Hi: acumulada relativa
+- Pi: acumulada porcentual
 
-## ✅ Corrección de la Tabla
+## Por Qué Se Aplica la Corrección
+- Evita que el redondeo de t genere huecos o desajustes.
+- Mantiene clases de igual amplitud.
+- Garantiza cobertura completa de los datos.
+- Produce límites más claros para trabajar en clase.
 
-La aplicación verifica automáticamente:
+Importante:
+- Siempre se debe revisar S.
+- La corrección se aplica cuando S > 0.
+- Si S = 0, no se requiere ajuste adicional.
 
-1. ✅ Suma de fi = n
-2. ✅ Suma de hi ≈ 1.0
-3. ✅ Suma de pi ≈ 100%
-4. ✅ Última Fi = n
-5. ✅ Última Hi ≈ 1.0
-6. ✅ Última Pi ≈ 100%
-7. ✅ Todos los datos están cubiertos por los intervalos
+## Ejemplo Breve (como en clase)
+Datos:
+- d = 1.55
+- D = 1.79
+- c = 0.01
+- K = 6
 
-## 🚀 Cómo Usar
+Cálculo:
+- LA = 1.79 - 1.55 + 0.01 = 0.25
+- t_real = 0.25 / 6 = 0.0416...
+- t = 0.05
+- S = 6 * 0.05 - 0.25 = 0.05
+- Parte baja = 0.02
+- Parte alta = 0.03
+- Li* = 1.55 - 0.02 = 1.53
+- Ls* = 1.79 + 0.03 = 1.82 (tope operativo hasta 1.83 por suma de intervalos)
 
-1. **Abre** el archivo `index.html` en tu navegador
-2. **Selecciona** la técnica que deseas usar
-3. **Sigue** los pasos indicados en pantalla
-4. **Ingresa** tus datos cuando se te solicite
-5. **Revisa** la tabla generada y las verificaciones
+Intervalos:
+- [1.53, 1.58)
+- [1.58, 1.63)
+- [1.63, 1.68)
+- [1.68, 1.73)
+- [1.73, 1.78)
+- [1.78, 1.83)
 
-## 📋 Ejemplo Completo
+## Verificaciones Finales
+La tabla debe cumplir:
+- suma(fi) = n
+- suma(hi) ≈ 1
+- suma(pi) ≈ 100
+- último Fi = n
+- último Hi ≈ 1
+- último Pi ≈ 100
 
-### Datos de ejemplo
-n = 25 datos: 2, 6, 6, 8, 10, 12, 15, 15, 15, 18, 20, 20, 22, 24, 25, 28, 30, 30, 32, 35, 38, 40, 42, 45, 48
-
-### Entrada optimizada
-- 2 (1 vez)
-- 6 (2 veces)
-- 8 (1 vez)
-- 10 (1 vez)
-- ...etc
-
-### Resultado (ejemplo con Sturges)
-- n = 25
-- d = 2, D = 48
-- LA = 48 - 2 + 1 = 47
-- **Ajuste de Límites Estéticos:**
-  - li* = floor(2/1) × 1 = 2
-  - ls* = ceil(48/1) × 1 = 48
-  - LA* = 48 - 2 = 46
-- K = 1 + 3.3 × log(25) ≈ 6 intervalos
-- t = 46/6 ≈ 7.67 → 8
-- Tabla con 6 intervalos generada ✓
-- **Ajuste de límites aplicitado:** [2, 48) ✓
-
-## 💡 Características
-
-- ✨ Interfaz intuitiva y moderna
-- 📱 Diseño responsive (funciona en móviles)
-- 🎨 Animaciones suaves
-- 🔢 Cálculos automáticos precisos
-- ✅ Verificación automática de resultados
-- 📊 Tabla completa con todas las columnas
-- 🔄 Opción de reiniciar y hacer nuevos ejercicios
-
-## 🛠️ Estructura de Archivos
-
-```
-tecnicastablas/
-├── index.html       # Estructura de la aplicación
-├── styles.css       # Estilos y diseño
-├── script.js        # Lógica y cálculos
-└── README.md        # Este archivo
-```
-
-## 📚 Notas Importantes
-
-- Los intervalos se expresan como [Li, Ls), excepto el último que es [Li, Ls]
-- Los redondeos se hacen según el tipo de datos (c)
-- Todas las frecuencias relativas y porcentajes suman aproximadamente 1.0 y 100%
-- La aplicación maneja automáticamente pequeñas diferencias por redondeo
-
-## 👨‍💻 Autor
-
-Desarrollado para trabajos de Estadística Computacional - UNIVALLE
-
----
-
-**¡Disfruta usando la aplicación! 📊✨**
+## Archivos del Proyecto
+- index.html
+- styles.css
+- script.js
+- README.md
