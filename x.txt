@@ -1,0 +1,41 @@
+EMPRESA DE HELADOS ARTESANALES “LA LIBERTAD” – SUCRE, CHUQUISACA
+
+En la ciudad de Sucre, en el tradicional barrio de San Roque, funciona desde hace más de una década la empresa de helados artesanales “La Libertad”, un emprendimiento familiar que ha logrado posicionarse en el mercado local gracias a la calidad de sus productos, elaborados con ingredientes naturales y recetas tradicionales que han pasado de generación en generación.
+
+La empresa inició como un pequeño negocio con un solo punto de venta, pero con el paso del tiempo fue ampliando su presencia en el mercado, llegando a distribuir sus productos en tiendas de barrio, kioscos escolares y pequeños supermercados de la ciudad. Actualmente, la mayor parte de sus ingresos proviene de estos canales de distribución, los cuales requieren un abastecimiento constante y oportuno, especialmente en temporadas de alta demanda como el verano y festividades locales.
+
+A pesar del crecimiento experimentado, la gestión interna de la empresa no ha evolucionado al mismo ritmo. Muchos de los procesos continúan realizándose de manera manual, especialmente en lo que respecta al registro de pedidos, control de inventarios y seguimiento de ventas.
+
+Los pedidos de los clientes son anotados en cuadernos o enviados mediante mensajes de WhatsApp, lo que genera una alta probabilidad de errores, omisiones o duplicaciones.
+
+Por otro lado, el control del stock de productos se realiza de forma empírica, basándose en la experiencia del personal y en revisiones físicas del inventario, sin contar con registros actualizados o herramientas que permitan conocer en tiempo real la cantidad disponible de cada sabor de helado. Esta situación ha provocado, en varias ocasiones, que ciertos productos se agoten sin previo aviso, mientras que otros permanezcan almacenados hasta su fecha de vencimiento, generando pérdidas económicas.
+
+En conversaciones informales con el personal de ventas, se ha evidenciado que existen dificultades para coordinar los pedidos con el área de producción. En más de una ocasión, los trabajadores han tenido que enfrentar reclamos de clientes debido a entregas incompletas o productos que no coinciden con lo solicitado. Asimismo, algunos distribuidores han manifestado su descontento por la falta de cumplimiento en los tiempos de entrega, lo que ha llevado a que consideren otras alternativas en el mercado.
+
+El administrador de la empresa ha expresado su preocupación ante esta situación, ya que ha notado una disminución progresiva en las ventas durante los últimos meses. Según sus propias palabras, “el problema no es la calidad del producto, sino la forma en la que estamos trabajando internamente”. Sin embargo, reconoce que no cuenta con información precisa que le permita identificar con exactitud cuáles son los productos más demandados, qué zonas generan mayores ingresos o en qué puntos se están produciendo mayores pérdidas.
+
+Adicionalmente, la empresa no dispone de reportes consolidados que integren la información de ventas, inventarios y distribución. Cada área maneja sus propios registros, lo que dificulta tener una visión global del negocio. En algunos casos, se han encontrado diferencias entre los datos registrados en las ventas y el stock físico disponible, lo que genera desconfianza en la información y limita la capacidad de tomar decisiones estratégicas.
+
+En el contexto actual, donde muchas empresas locales han comenzado a incorporar herramientas tecnológicas para mejorar su competitividad, “La Libertad” se encuentra en una posición rezagada. Algunos negocios similares en la ciudad ya utilizan sistemas digitales para gestionar pedidos, controlar inventarios e incluso analizar el comportamiento de sus clientes, lo que les ha permitido optimizar sus operaciones y responder de manera más eficiente a las demandas del mercado.
+
+Durante una reunión reciente, el equipo de trabajo discutió la posibilidad de implementar algún tipo de solución tecnológica que permita organizar mejor la información, reducir errores y mejorar la coordinación entre las diferentes áreas. Se mencionaron ideas como el uso de aplicaciones móviles para registrar pedidos, sistemas informáticos para el control de inventarios o herramientas que permitan generar reportes automáticos. Sin embargo, también surgieron dudas relacionadas con los costos de implementación, la capacitación del personal y la adaptación al cambio.
+
+Por otra parte, algunos clientes han sugerido que sería útil contar con un sistema que les permita realizar pedidos de manera más rápida y segura, evitando la dependencia de mensajes informales o llamadas telefónicas. También se ha observado que los trabajadores dedican una cantidad considerable de tiempo a tareas repetitivas de registro y verificación de información, lo que podría ser optimizado mediante el uso de tecnología.
+
+A pesar de estas dificultades, la empresa cuenta con un alto potencial de crecimiento, una buena reputación en el mercado y una base de clientes consolidada. No obstante, resulta evidente que la forma en la que se están gestionando los procesos internos está limitando su desarrollo y afectando su desempeño general.
+
+Surge la necesidad de analizar la situación actual de la empresa desde una perspectiva más técnica, considerando tanto los procesos operativos como la gestión de la información, con el fin de identificar posibles alternativas que permitan mejorar su funcionamiento, reducir las pérdidas y fortalecer su posición en el mercado local.
+
+Se pide:
+
+a) Elaborar el árbol de problemas, identificando claramente el problema central, sus causas y efectos, a partir del análisis del caso presentado.
+b) Realizar el planteamiento del problema, describiendo de manera estructurada la situación problemática identificada en la empresa.
+c) Formular el problema de investigación en forma de pregunta clara, precisa y delimitada.
+d) Proponer un título de proyecto de grado coherente con la problemática analizada.
+e) Redactar el objetivo general de la investigación.
+f) Formular al menos cinco objetivos específicos, coherentes con el objetivo general planteado.
+g) Elaborar la justificación de la investigación, considerando los siguientes enfoques:
+• Técnica
+• Económica
+• Social
+• Tecnológica

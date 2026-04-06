@@ -242,6 +242,24 @@ select:focus {
     transform: translateY(-1px);
 }
 
+.btn-calculo-rapido {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    margin-top: 8px;
+    width: 100%;
+}
+
+.btn-calculo-rapido:hover {
+    background: #5568d3;
+    transform: translateY(-1px);
+}
+
 .fila-dato {
     display: grid;
     grid-template-columns: 1fr 1fr auto;
@@ -739,6 +757,98 @@ table td.intervalo {
         font-size: 0.9em;
         padding: 12px;
     }
+
+    .btn-calcular-inferior {
+        display: none;
+    }
+}
+
+/* Medidas de resumen bajo la tabla */
+.medidas-estadisticas {
+    margin-top: 18px;
+    background: #f8f9ff;
+    border: 1px solid #dce3ff;
+    border-radius: 10px;
+    padding: 16px;
+}
+
+.medidas-estadisticas h4,
+.medidas-estadisticas h5 {
+    color: #2f3b78;
+    margin-bottom: 10px;
+}
+
+.medidas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.medida-card {
+    background: white;
+    border-radius: 8px;
+    padding: 10px;
+    border: 1px solid #e8ecff;
+}
+
+.medida-card .titulo {
+    font-weight: bold;
+    color: #30418f;
+    margin-bottom: 6px;
+}
+
+.formula-resumen {
+    font-family: 'Courier New', monospace;
+    background: #eef2ff;
+    border: 1px dashed #c8d3ff;
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 8px;
+    color: #223169;
+    font-size: 0.92em;
+}
+
+.detalle-formula {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8em;
+    color: #1f2f73;
+    text-align: left;
+    min-width: 280px;
+}
+
+.consulta-percentil {
+    margin-top: 12px;
+    background: white;
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid #e8ecff;
+}
+
+.consulta-percentil-fila {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.consulta-percentil-fila input {
+    flex: 1;
+    min-width: 120px;
+    margin: 0;
+}
+
+.btn-consulta-percentil {
+    background: #0f766e;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-consulta-percentil:hover {
+    background: #0b5e58;
 }
 
 /* Alertas y mensajes */

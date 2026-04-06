@@ -77,7 +77,7 @@
                 <div id="paso2" class="paso-card" style="display: none;">
                     <div class="paso-numero">Paso 2 de 6</div>
                     <h3>📏 Paso 2: Alcance (a)</h3>
-                    <p class="instruccion">a = (d mínimo, D máximo). Puedes ingresar datos manualmente o con carga rápida valor → frecuencia.</p>
+                    <p class="instruccion">a = (d mínimo, D máximo). Puedes ingresar datos manualmente o con carga rápida valor - frecuencia.</p>
                     
                     <div class="tipo-datos">
                         <label>Tipo de datos:</label>
@@ -96,6 +96,7 @@
 6 - 2
 8 - 2"></textarea>
                         <button onclick="cargarDesdeLote()" class="btn-cargar-lote">Cargar en filas manuales</button>
+                        <button onclick="procesarPaso2()" class="btn-calculo-rapido">Calcular y continuar →</button>
                     </div>
 
                     <div class="input-datos">
@@ -110,7 +111,7 @@
                     
                     <div class="botones-paso">
                         <button onclick="volverPaso(1)" class="btn-atras">← Atrás</button>
-                        <button onclick="procesarPaso2()" class="btn-siguiente">Calcular →</button>
+                        <button onclick="procesarPaso2()" class="btn-siguiente btn-calcular-inferior">Calcular →</button>
                     </div>
                     
                     <div id="resultado-alcance" class="resultado-paso"></div>

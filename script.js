@@ -63,7 +63,8 @@ function resetearDatos() {
         sobreespacio: 0,
         liAjustado: 0,
         lsAjustada: 0,
-        datosExpandidos: []
+        datosExpandidos: [],
+        medidas: null
     };
     
     document.getElementById('input-n').value = '';
@@ -669,9 +670,263 @@ function generarTabla() {
     </table>
         </div>
     `;
+
+    tablaHTML += construirPanelMedidas(intervalos);
     
     document.getElementById('contenido-paso6').innerHTML = tablaHTML;
     corregirTabla();
+}
+
+function calcularPosicionAgrupada(intervalos, posicion) {
+    const t = datosEjercicio.t;
+    for (let i = 0; i < intervalos.length; i++) {
+        if (intervalos[i].Fi >= posicion) {
+            const Fprev = i === 0 ? 0 : intervalos[i - 1].Fi;
+            const fi = intervalos[i].fi;
+            const Li = intervalos[i].li;
+
+            if (fi === 0) {
+                return {
+                    valor: null,
+                    posicion,
+                    clase: i + 1,
+                    Li,
+                    fi,
+                    Fprev,
+                    intervaloTexto: `[${intervalos[i].li}, ${intervalos[i].ls}${i === intervalos.length - 1 ? ']' : ')'}`
+                };
+            }
+
+            const valor = Li + ((posicion - Fprev) / fi) * t;
+            return {
+                valor,
+                posicion,
+                clase: i + 1,
+                Li,
+                fi,
+                Fprev,
+                intervaloTexto: `[${intervalos[i].li}, ${intervalos[i].ls}${i === intervalos.length - 1 ? ']' : ')'}`
+            };
+        }
+    }
+
+    const ultimo = intervalos[intervalos.length - 1];
+    return {
+        valor: ultimo.ls,
+        posicion,
+        clase: intervalos.length,
+        Li: ultimo.li,
+        fi: ultimo.fi,
+        Fprev: intervalos.length > 1 ? intervalos[intervalos.length - 2].Fi : 0,
+        intervaloTexto: `[${ultimo.li}, ${ultimo.ls}]`
+    };
+}
+
+function construirPanelMedidas(intervalos) {
+    const n = datosEjercicio.n;
+    const t = datosEjercicio.t;
+    const marcas = intervalos.map(item => ((item.li + item.ls) / 2));
+
+    // Media aritmética agrupada
+    const sumaXifi = intervalos.reduce((acc, item, idx) => acc + marcas[idx] * item.fi, 0);
+    const mediaAritmetica = sumaXifi / n;
+
+    // Media geométrica agrupada
+    let mediaGeometrica = null;
+    let logSumGeom = null;
+    const tieneMarcaNoPositiva = marcas.some(x => x <= 0);
+    if (!tieneMarcaNoPositiva) {
+        logSumGeom = intervalos.reduce((acc, item, idx) => acc + item.fi * Math.log(marcas[idx]), 0);
+        mediaGeometrica = Math.exp(logSumGeom / n);
+    }
+
+    // Media armónica agrupada
+    let mediaArmonica = null;
+    let invSumArm = null;
+    const tieneMarcaCero = marcas.some(x => x === 0);
+    if (!tieneMarcaCero) {
+        invSumArm = intervalos.reduce((acc, item, idx) => acc + (item.fi / marcas[idx]), 0);
+        if (invSumArm !== 0) {
+            mediaArmonica = n / invSumArm;
+        }
+    }
+
+    // Mediana (datos clasificados)
+    const medianaData = calcularPosicionAgrupada(intervalos, n / 2);
+    const mediana = medianaData.valor;
+
+    // Moda (datos clasificados)
+    let indiceModal = 0;
+    for (let i = 1; i < intervalos.length; i++) {
+        if (intervalos[i].fi > intervalos[indiceModal].fi) {
+            indiceModal = i;
+        }
+    }
+    const claseModal = intervalos[indiceModal];
+    const fModal = claseModal.fi;
+    const fAnt = indiceModal > 0 ? intervalos[indiceModal - 1].fi : 0;
+    const fSig = indiceModal < intervalos.length - 1 ? intervalos[indiceModal + 1].fi : 0;
+    const d1 = fModal - fAnt;
+    const d2 = fModal - fSig;
+    const moda = (d1 + d2) === 0 ? claseModal.li : claseModal.li + (d1 / (d1 + d2)) * t;
+
+    // Cuartiles, deciles y percentiles (todos)
+    const cuartiles = [];
+    for (let k = 1; k <= 3; k++) {
+        const pos = (k * n) / 4;
+        const calc = calcularPosicionAgrupada(intervalos, pos);
+        cuartiles.push({ k, ...calc });
+    }
+
+    const deciles = [];
+    for (let k = 1; k <= 9; k++) {
+        const pos = (k * n) / 10;
+        const calc = calcularPosicionAgrupada(intervalos, pos);
+        deciles.push({ k, ...calc });
+    }
+
+    const percentiles = [];
+    for (let k = 1; k <= 99; k++) {
+        const pos = (k * n) / 100;
+        const calc = calcularPosicionAgrupada(intervalos, pos);
+        percentiles.push({ k, ...calc });
+    }
+
+    datosEjercicio.medidas = {
+        mediaAritmetica,
+        mediaGeometrica,
+        mediaArmonica,
+        mediana,
+        medianaData,
+        moda,
+        modaData: {
+            clase: indiceModal + 1,
+            intervaloTexto: `[${claseModal.li}, ${claseModal.ls}${indiceModal === intervalos.length - 1 ? ']' : ')'}`,
+            Li: claseModal.li,
+            d1,
+            d2,
+            fi: fModal,
+            fAnterior: fAnt,
+            fSiguiente: fSig
+        },
+        cuartiles,
+        deciles,
+        percentiles
+    };
+
+    const fmt = (valor, dec = 6) => (valor === null || Number.isNaN(valor)) ? 'No definida' : parseFloat(valor.toFixed(dec));
+
+    let html = `
+        <div class="medidas-estadisticas">
+            <h4>📐 Medidas de Resumen (Datos Clasificados)</h4>
+            <div class="medidas-grid">
+                <div class="medida-card">
+                    <div class="titulo">Media aritmética (x̄)</div>
+                    <div class="formula-resumen">x̄ = (1/n) · Σ(xᵢfᵢ)</div>
+                    <div class="formula-resumen">x̄ = (1/${n}) · ${sumaXifi.toFixed(6)}</div>
+                    <div>x̄ = (Σ xᵢfᵢ) / n = <strong>${fmt(mediaAritmetica, 4)}</strong></div>
+                </div>
+                <div class="medida-card">
+                    <div class="titulo">Media geométrica (x̄g)</div>
+                    <div class="formula-resumen">x̄g = (Π xᵢ^fᵢ)^(1/n)</div>
+                    <div class="formula-resumen">x̄g = exp[(Σ fᵢ ln xᵢ)/n] = exp[(${logSumGeom === null ? 'No definida' : logSumGeom.toFixed(6)})/${n}]</div>
+                    <div>x̄g = (Π xᵢ^fᵢ)^(1/n) = <strong>${fmt(mediaGeometrica, 4)}</strong></div>
+                </div>
+                <div class="medida-card">
+                    <div class="titulo">Media armónica (x̄h)</div>
+                    <div class="formula-resumen">x̄h = n / Σ(fᵢ/xᵢ)</div>
+                    <div class="formula-resumen">x̄h = ${n} / (${invSumArm === null ? 'No definida' : invSumArm.toFixed(6)})</div>
+                    <div>x̄h = n / Σ(fᵢ/xᵢ) = <strong>${fmt(mediaArmonica, 4)}</strong></div>
+                </div>
+                <div class="medida-card">
+                    <div class="titulo">Mediana (m)</div>
+                    <div class="formula-resumen">m = Lᵢ + ((n/2 - Fᵢ₋₁)/fᵢ) · t</div>
+                    <div class="formula-resumen">m = ${medianaData.Li.toFixed(6)} + (((${n}/2) - ${medianaData.Fprev})/${medianaData.fi}) · ${t.toFixed(6)}</div>
+                    <div>m = <strong>${fmt(mediana, 4)}</strong></div>
+                    <small>Posición n/2 = ${medianaData.posicion.toFixed(4)} en clase ${medianaData.clase} (${medianaData.intervaloTexto})</small>
+                </div>
+                <div class="medida-card">
+                    <div class="titulo">Moda (mo)</div>
+                    <div class="formula-resumen">mo = Lᵢ + (d₁/(d₁+d₂)) · t</div>
+                    <div class="formula-resumen">mo = ${claseModal.li.toFixed(6)} + (${d1}/(${d1}+${d2})) · ${t.toFixed(6)}</div>
+                    <div>mo = <strong>${fmt(moda, 4)}</strong></div>
+                    <small>Clase modal ${indiceModal + 1} (${datosEjercicio.medidas.modaData.intervaloTexto})</small>
+                </div>
+            </div>
+
+            <h5>Cuartiles (Q₁, Q₂, Q₃)</h5>
+            <div class="formula-resumen">Qk = Lᵢ + (((k·n)/4 - Fᵢ₋₁)/fᵢ) · t</div>
+            <div class="tabla-responsive">
+                <table>
+                    <thead><tr><th>Cuartil</th><th>Posición</th><th>Clase</th><th>Intervalo</th><th>Sustitución</th><th>Valor</th></tr></thead>
+                    <tbody>
+                        ${cuartiles.map(q => `<tr><td>Q${q.k}</td><td>${q.posicion.toFixed(4)}</td><td>${q.clase}</td><td>${q.intervaloTexto}</td><td class="detalle-formula">Q${q.k} = ${q.Li.toFixed(4)} + ((((${q.k}·${n})/4) - ${q.Fprev})/${q.fi})·${t.toFixed(4)}</td><td>${fmt(q.valor, 4)}</td></tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>
+
+            <h5>Deciles (D₁...D₉)</h5>
+            <div class="formula-resumen">Dk = Lᵢ + (((k·n)/10 - Fᵢ₋₁)/fᵢ) · t</div>
+            <div class="tabla-responsive">
+                <table>
+                    <thead><tr><th>Decil</th><th>Posición</th><th>Clase</th><th>Intervalo</th><th>Sustitución</th><th>Valor</th></tr></thead>
+                    <tbody>
+                        ${deciles.map(d => `<tr><td>D${d.k}</td><td>${d.posicion.toFixed(4)}</td><td>${d.clase}</td><td>${d.intervaloTexto}</td><td class="detalle-formula">D${d.k} = ${d.Li.toFixed(4)} + ((((${d.k}·${n})/10) - ${d.Fprev})/${d.fi})·${t.toFixed(4)}</td><td>${fmt(d.valor, 4)}</td></tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>
+
+            <details>
+                <summary><strong>Percentiles (P₁...P₉₉)</strong></summary>
+                <div class="formula-resumen">Pk = Lᵢ + (((k·n)/100 - Fᵢ₋₁)/fᵢ) · t</div>
+                <div class="tabla-responsive">
+                    <table>
+                        <thead><tr><th>Percentil</th><th>Posición</th><th>Clase</th><th>Intervalo</th><th>Sustitución</th><th>Valor</th></tr></thead>
+                        <tbody>
+                            ${percentiles.map(p => `<tr><td>P${p.k}</td><td>${p.posicion.toFixed(4)}</td><td>${p.clase}</td><td>${p.intervaloTexto}</td><td class="detalle-formula">P${p.k} = ${p.Li.toFixed(4)} + ((((${p.k}·${n})/100) - ${p.Fprev})/${p.fi})·${t.toFixed(4)}</td><td>${fmt(p.valor, 4)}</td></tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+
+            <div class="consulta-percentil">
+                <h5>Consulta de percentil específico</h5>
+                <p>Ejemplo: si te piden P88, ingresa 88 para ver su posición y en qué clase cae.</p>
+                <div class="consulta-percentil-fila">
+                    <input type="number" id="percentil-k" min="1" max="99" placeholder="Ej: 88">
+                    <button class="btn-consulta-percentil" onclick="mostrarConsultaPercentil()">Calcular Pk</button>
+                </div>
+                <div id="resultado-percentil-consulta" class="resultado-calculo" style="display:none;"></div>
+            </div>
+        </div>
+    `;
+
+    return html;
+}
+
+function mostrarConsultaPercentil() {
+    const input = document.getElementById('percentil-k');
+    const salida = document.getElementById('resultado-percentil-consulta');
+    if (!input || !salida || !datosEjercicio.medidas) return;
+
+    const k = parseInt(input.value, 10);
+    if (isNaN(k) || k < 1 || k > 99) {
+        salida.style.display = 'block';
+        salida.innerHTML = '❌ Ingresa un percentil válido entre 1 y 99.';
+        return;
+    }
+
+    const p = datosEjercicio.medidas.percentiles.find(item => item.k === k);
+    if (!p) return;
+
+    salida.style.display = 'block';
+    salida.innerHTML = `
+        <strong>P${k} = ${p.valor === null ? 'No definida' : p.valor.toFixed(4)}</strong><br>
+        Fórmula: Pk = Lᵢ + (((k·n)/100 - Fᵢ₋₁)/fᵢ) · t<br>
+        Sustitución: P${k} = ${p.Li.toFixed(4)} + ((((${k}·${datosEjercicio.n})/100) - ${p.Fprev})/${p.fi})·${datosEjercicio.t.toFixed(4)}<br>
+        Posición: (${k} × ${datosEjercicio.n}) / 100 = ${p.posicion.toFixed(4)}<br>
+        Cae en la clase ${p.clase}: ${p.intervaloTexto}
+    `;
 }
 
 // ========== CORRECCIÓN DE LA TABLA ==========
