@@ -755,20 +755,40 @@ function construirPanelMedidas(intervalos) {
     const medianaData = calcularPosicionAgrupada(intervalos, n / 2);
     const mediana = medianaData.valor;
 
-    // Moda (datos clasificados)
-    let indiceModal = 0;
-    for (let i = 1; i < intervalos.length; i++) {
-        if (intervalos[i].fi > intervalos[indiceModal].fi) {
-            indiceModal = i;
-        }
-    }
-    const claseModal = intervalos[indiceModal];
-    const fModal = claseModal.fi;
-    const fAnt = indiceModal > 0 ? intervalos[indiceModal - 1].fi : 0;
-    const fSig = indiceModal < intervalos.length - 1 ? intervalos[indiceModal + 1].fi : 0;
-    const d1 = fModal - fAnt;
-    const d2 = fModal - fSig;
-    const moda = (d1 + d2) === 0 ? claseModal.li : claseModal.li + (d1 / (d1 + d2)) * t;
+    // Moda (datos clasificados) - soporta uni/bi/tri/multimodal
+    const fiMax = Math.max(...intervalos.map(item => item.fi));
+    const indicesModales = intervalos
+        .map((item, idx) => ({ fi: item.fi, idx }))
+        .filter(item => item.fi === fiMax && fiMax > 0)
+        .map(item => item.idx);
+
+    const modas = indicesModales.map(indiceModal => {
+        const claseModal = intervalos[indiceModal];
+        const fModal = claseModal.fi;
+        const fAnt = indiceModal > 0 ? intervalos[indiceModal - 1].fi : 0;
+        const fSig = indiceModal < intervalos.length - 1 ? intervalos[indiceModal + 1].fi : 0;
+        const d1 = fModal - fAnt;
+        const d2 = fModal - fSig;
+        const valor = (d1 + d2) === 0 ? claseModal.li : claseModal.li + (d1 / (d1 + d2)) * t;
+        return {
+            clase: indiceModal + 1,
+            intervaloTexto: `[${claseModal.li}, ${claseModal.ls}${indiceModal === intervalos.length - 1 ? ']' : ')'}`,
+            Li: claseModal.li,
+            d1,
+            d2,
+            fi: fModal,
+            fAnterior: fAnt,
+            fSiguiente: fSig,
+            valor
+        };
+    });
+
+    const cantidadModas = modas.length;
+    let tipoModalidad = 'Sin moda';
+    if (cantidadModas === 1) tipoModalidad = 'Unimodal';
+    else if (cantidadModas === 2) tipoModalidad = 'Bimodal';
+    else if (cantidadModas === 3) tipoModalidad = 'Trimodal';
+    else if (cantidadModas > 3) tipoModalidad = 'Multimodal';
 
     // Cuartiles, deciles y percentiles (todos)
     const cuartiles = [];
@@ -798,17 +818,9 @@ function construirPanelMedidas(intervalos) {
         mediaArmonica,
         mediana,
         medianaData,
-        moda,
-        modaData: {
-            clase: indiceModal + 1,
-            intervaloTexto: `[${claseModal.li}, ${claseModal.ls}${indiceModal === intervalos.length - 1 ? ']' : ')'}`,
-            Li: claseModal.li,
-            d1,
-            d2,
-            fi: fModal,
-            fAnterior: fAnt,
-            fSiguiente: fSig
-        },
+        modas,
+        tipoModalidad,
+        fiMax,
         cuartiles,
         deciles,
         percentiles
@@ -848,9 +860,11 @@ function construirPanelMedidas(intervalos) {
                 <div class="medida-card">
                     <div class="titulo">Moda (mo)</div>
                     <div class="formula-resumen">mo = Lᵢ + (d₁/(d₁+d₂)) · t</div>
-                    <div class="formula-resumen">mo = ${claseModal.li.toFixed(6)} + (${d1}/(${d1}+${d2})) · ${t.toFixed(6)}</div>
-                    <div>mo = <strong>${fmt(moda, 4)}</strong></div>
-                    <small>Clase modal ${indiceModal + 1} (${datosEjercicio.medidas.modaData.intervaloTexto})</small>
+                    <div><strong>${tipoModalidad}</strong> (fi máxima = ${fiMax})</div>
+                    <div class="formula-resumen">
+                        ${modas.map((m, i) => `mo${i + 1} = ${m.Li.toFixed(6)} + (${m.d1}/(${m.d1}+${m.d2})) · ${t.toFixed(6)} = ${fmt(m.valor, 4)}`).join('<br>')}
+                    </div>
+                    <small>${modas.map((m, i) => `Moda ${i + 1}: clase ${m.clase} (${m.intervaloTexto})`).join(' | ')}</small>
                 </div>
             </div>
 
